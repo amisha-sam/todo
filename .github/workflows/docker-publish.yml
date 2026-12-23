@@ -1,32 +1,45 @@
-name: Build and push Django Image
-
+name: Build and Push Docker Images
 
 on:
-   push:
-     branches:
-       -main
-   work_disptach:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-   build-and-push:
-     runs-on: ubuntu-latest
+  build-and-push:
+    runs-on: ubuntu-latest
 
-   steps:
-      name: Checkout code
-      uses: actions/checkout@v4
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      name: Set up Docker Buildx
-      used: docker/setup-buildx-action@v3
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
 
-      name: Login to Docker Hub
-      uses: docker/login-actions@v3
-      with:
-         username: ${{ secrets.DOCKERHUB_USERNAME }}
-         password: ${{ secrets.DOCKERHUB_TOKEN }}
-         
-      name: Build and Push 
-      uses: docker/build-push-action@v6
-      with:   
-        context: .
-        push: true
-        tags: ${{ secrets.amisha3787 }}/amisha3787
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/todo-backend:latest
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: frontend/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/todo-frontend:latest
