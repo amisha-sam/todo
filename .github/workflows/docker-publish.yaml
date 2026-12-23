@@ -4,7 +4,7 @@ name: Build and push Django Image
 on:
    push:
      branches:
-       -master
+       -main
    work_disptach:
 
 jobs:
